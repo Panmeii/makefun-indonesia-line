@@ -65,6 +65,22 @@ const CLICHES = [
   "unforgettable experience",
 ];
 
+// Persuasion hooks: words that push a reader who has never been
+// there toward booking, not just admiring from afar.
+const PERSUASION_HOOKS = [
+  "postpon",
+  "book",
+  "never forget",
+  "come ",
+  "visit",
+  "don't wait",
+  "do not wait",
+  "pack your",
+  "go ",
+  "see it",
+  "taste it",
+];
+
 // Meta-text: the line must sell the country, never talk to the judge,
 // the competition, or itself.
 const META_WORDS = [
@@ -100,10 +116,16 @@ function verify(line: string, stage: string): void {
 
   const lower = line.toLowerCase();
 
-  // 2. It must be about Indonesia: the country name or a specific
-  // Indonesian place / dish.
-  if (!INDONESIAN_MARKERS.some((m) => lower.includes(m))) {
-    fail(`${stage}: no Indonesian place, dish or the country name`);
+  // 2. It must be about Indonesia: at least TWO distinct named
+  // Indonesian places / dishes. One marker could be a throwaway
+  // mention; two prove the line actually tours the country — the
+  // brief asks for beaches, mountains, food, culture and people,
+  // so a single name is not enough.
+  const markerHits = INDONESIAN_MARKERS.filter((m) => lower.includes(m));
+  if (markerHits.length < 2) {
+    fail(
+      `${stage}: only ${markerHits.length} Indonesian marker(s), need at least 2`,
+    );
   }
 
   // 3. It must be vivid: at least two sensory words, so the reader
@@ -132,6 +154,13 @@ function verify(line: string, stage: string): void {
   // 6. It must end like a sentence, not trail off mid-thought.
   if (!/[.!?]$/.test(line.trim())) {
     fail(`${stage}: line does not end with sentence punctuation`);
+  }
+
+  // 7. It must push the reader to act: a vivid description alone
+  // does not book a flight. The line needs a persuasion hook —
+  // urgency, an invitation, or a reason the trip cannot wait.
+  if (!PERSUASION_HOOKS.some((h) => lower.includes(h))) {
+    fail(`${stage}: no persuasion hook (book / visit / postponing / never forget …)`);
   }
 }
 
